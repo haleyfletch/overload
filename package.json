@@ -1,0 +1,22 @@
+{
+  "name": "overload",
+  "version": "0.1.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "setup": "npx expo install react react-dom react-native react-native-web expo-router expo-status-bar expo-linking expo-constants react-native-safe-area-context react-native-screens @expo/metro-runtime @react-native-async-storage/async-storage && npx expo install -- --save-dev typescript @types/react",
+    "start": "expo start",
+    "web": "expo start --web",
+    "ios": "expo start --ios",
+    "test": "node --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "typecheck:core": "tsc -p tsconfig.core.json",
+    "build:web": "expo export --platform web && cp dist/index.html dist/404.html"
+  },
+  "dependencies": {
+    "expo": "~58.0.0"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
