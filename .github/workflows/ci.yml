@@ -40,6 +40,21 @@ jobs:
       - run: npm run setup
       - run: npm run typecheck
       - run: npm run build:web
+      - name: Smoke test (iPhone-sized Chrome)
+        run: |
+          mkdir -p /tmp/site && cp -r dist /tmp/site/overload
+          (cd /tmp/site && python3 -m http.server 8080 >/dev/null 2>&1 &)
+          mkdir -p /tmp/e2e && cp e2e/smoke.mjs /tmp/e2e/ && cd /tmp/e2e && npm init -y >/dev/null && npm install --no-save playwright-core@1 >/dev/null
+          node smoke.mjs http://localhost:8080/overload/ /tmp/e2e/shots
+      - name: Print screenshots for review
+        if: always()
+        run: for f in /tmp/e2e/shots/*.jpg; do [ -f "$f" ] && { echo "SHOT_BEGIN $(basename $f)"; base64 -w0 "$f"; echo; echo "SHOT_END"; }; done; true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-screenshots
+          path: /tmp/e2e/shots
+          if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

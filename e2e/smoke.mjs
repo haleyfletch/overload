@@ -1,0 +1,113 @@
+// End-to-end smoke test of the built web app in an iPhone-sized Chrome.
+// Usage: node e2e/smoke.mjs <url> <screenshot-dir>
+// Fails (exit 1) on any page error or if a step can't find what it expects.
+import { chromium } from 'playwright-core';
+import { mkdirSync } from 'node:fs';
+
+const url = process.argv[2] ?? 'http://localhost:8080/overload/';
+const out = process.argv[3] ?? 'e2e-shots';
+mkdirSync(out, { recursive: true });
+
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+
+let n = 0;
+const shot = async (name) => { await page.waitForTimeout(400); await page.screenshot({ path: `${out}/${String(++n).padStart(2, '0')}-${name}.jpg`, type: 'jpeg', quality: 60 }); };
+const step = (name) => console.log('STEP', name);
+const btn = (name) => page.getByRole('button', { name, exact: true }).first();
+
+// Seed one finished workout 3 days ago: bench 100x8, 100x8, 95x8 (lb).
+const day = 86400000, t0 = Date.now() - 3 * day;
+const seed = {
+  id: 'seed1', ownerId: null, createdAt: t0, updatedAt: t0, deletedAt: null, name: 'Seeded upper', templateId: null,
+  startedAt: t0, finishedAt: t0 + 3600000, unit: 'lb', notes: '',
+  exercises: [{ id: 'e1', exerciseId: 'b-bench-press-barbell', sets: [
+    { id: 's0', type: 'warmup', weight: 45, reps: 10, done: true },
+    { id: 's1', type: 'working', weight: 100, reps: 8, done: true },
+    { id: 's2', type: 'working', weight: 100, reps: 8, done: true },
+    { id: 's3', type: 'working', weight: 95, reps: 8, done: true }] }],
+};
+await page.addInitScript((w) => { if (!localStorage.getItem('ov:w:seed1')) localStorage.setItem('ov:w:seed1', JSON.stringify(w)); }, seed);
+
+step('open');
+await page.goto(url, { waitUntil: 'networkidle' });
+await page.getByText('Start workout').first().waitFor();
+await shot('start-empty');
+
+step('add example templates');
+await btn('Add two examples').click();
+await page.getByText('Upper body').first().waitFor();
+await shot('start-templates');
+
+step('start Upper body');
+await btn('Start').first().click();
+await page.getByText('Bench Press (Barbell)').first().waitFor();
+await page.getByText(/Next: 100 lb × 9/).first().waitFor();
+await shot('workout-suggestions');
+
+step('swap option on set 1');
+await page.getByRole('button', { name: /Previous 100 × 8, suggestion/ }).first().click();
+await page.getByText(/Next: 105 lb × 8/).first().waitFor();
+await shot('workout-swapped');
+
+step('log set 1 from suggestion (empty boxes)');
+await page.getByRole('checkbox', { name: 'Complete set' }).first().click();
+await page.getByText(/rest/).first().waitFor();
+await shot('workout-set-logged-rest');
+
+step('type set 2 manually');
+await page.getByLabel('Weight').nth(1).fill('100');
+await page.getByLabel('Reps').nth(1).fill('10');
+await page.getByRole('checkbox', { name: 'Complete set' }).nth(1).click();
+await btn('Skip').click();
+
+step('exercise menu');
+await page.getByRole('button', { name: 'Exercise options' }).first().click();
+await page.getByText('Target rep range (drives suggestions)').waitFor();
+await shot('exercise-menu');
+await btn('Done').click();
+
+step('finish');
+await btn('Finish').click();
+await page.getByText('Finish workout?').waitFor();
+await shot('finish-dialog');
+await btn('Finish').last().click();
+await page.getByText('Update template?').waitFor({ timeout: 3000 }).then(() => btn('Keep original').click()).catch(() => {});
+await page.getByText('Workout complete').waitFor();
+await shot('workout-complete');
+await btn('Done').click();
+
+step('history');
+await page.getByText('Seeded upper').first().waitFor();
+await shot('history');
+await page.getByText('Upper body').first().click();
+await page.getByText('Do this workout again').waitFor();
+await shot('history-detail');
+await btn('Back').click();
+
+step('exercises tab');
+await page.getByRole('tab', { name: /Exercises/ }).click().catch(async () => page.getByText('Exercises').last().click());
+await page.getByPlaceholder('Search exercises').fill('bench');
+await page.getByText('Bench Press (Barbell)').first().click();
+await page.getByText('Est. 1-rep max').waitFor();
+await shot('exercise-detail');
+await btn('Back').click();
+
+step('settings');
+await page.getByRole('tab', { name: /Settings/ }).click().catch(async () => page.getByText('Settings').last().click());
+await page.getByText('Units & progression').waitFor();
+await shot('settings');
+
+step('dark mode start screen');
+await page.emulateMedia({ colorScheme: 'dark' });
+await page.getByRole('tab', { name: /Workout/ }).click().catch(async () => page.getByText('Workout').last().click());
+await shot('start-dark');
+
+await browser.close();
+const real = errors.filter((e) => !/favicon|fonts\.g/.test(e));
+if (real.length) { console.error('PAGE ERRORS:\n' + real.join('\n')); process.exit(1); }
+console.log('SMOKE OK');
