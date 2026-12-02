@@ -6,7 +6,7 @@ const light = {
   ink: '#151515',
   mute: '#6b6b66',
   line: '#e3e3de',
-  field: '#f1f1ed',
+  field: '#e4e4de',
   red: '#e5383b',
   onRed: '#ffffff',
   green: '#178a4a',

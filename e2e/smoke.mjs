@@ -75,7 +75,7 @@ step('finish');
 await btn('Finish').click();
 await page.getByText('Finish workout?').waitFor();
 await shot('finish-dialog');
-await btn('Finish').last().click();
+await page.getByRole('button', { name: 'Finish', exact: true }).last().click();
 await page.getByText('Update template?').waitFor({ timeout: 3000 }).then(() => btn('Keep original').click()).catch(() => {});
 await page.getByText('Workout complete').waitFor();
 await shot('workout-complete');
