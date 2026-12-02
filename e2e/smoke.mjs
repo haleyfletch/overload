@@ -34,6 +34,7 @@ const seed = {
 };
 await page.addInitScript((w) => { if (!localStorage.getItem('ov:w:seed1')) localStorage.setItem('ov:w:seed1', JSON.stringify(w)); }, seed);
 
+try {
 step('open');
 await page.goto(url, { waitUntil: 'networkidle' });
 await page.getByText('Start workout').first().waitFor();
@@ -108,6 +109,12 @@ await page.emulateMedia({ colorScheme: 'dark' });
 await page.getByRole('tab', { name: /Workout/ }).click().catch(async () => page.getByText('Workout').last().click());
 await shot('start-dark');
 
+} catch (e) {
+  await page.screenshot({ path: `${out}/99-failure.jpg`, type: 'jpeg', quality: 60 }).catch(() => {});
+  console.error('FAILED:', e.message.split('\n')[0]);
+  await browser.close();
+  process.exit(1);
+}
 await browser.close();
 const real = errors.filter((e) => !/favicon|fonts\.g/.test(e));
 if (real.length) { console.error('PAGE ERRORS:\n' + real.join('\n')); process.exit(1); }
