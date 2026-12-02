@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Overload</title>
+    <!-- Home-screen app (iPhone): full screen, own icon and name. Paths include the GitHub Pages base (/overload). -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Overload" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="theme-color" content="#efefeb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1010" media="(prefers-color-scheme: dark)" />
+    <link rel="manifest" href="/overload/manifest.json" />
+    <link rel="apple-touch-icon" href="/overload/apple-touch-icon.png" />
+    <style id="expo-reset">
+      html, body { height: 100%; }
+      body { overflow: hidden; }
+      #root { display: flex; height: 100%; flex: 1; }
+      /* iOS zooms into inputs smaller than 16px; keep it from doing that. */
+      input, textarea { font-size: 16px; }
+    </style>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
