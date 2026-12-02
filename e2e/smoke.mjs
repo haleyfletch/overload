@@ -18,7 +18,8 @@ page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + 
 let n = 0;
 const shot = async (name) => { await page.waitForTimeout(400); await page.screenshot({ path: `${out}/${String(++n).padStart(2, '0')}-${name}.jpg`, type: 'jpeg', quality: 60 }); };
 const step = (name) => console.log('STEP', name);
-const btn = (name) => page.getByRole('button', { name, exact: true }).first();
+const btn = (name) => page.locator(`role=button[name="${name}"i] >> visible=true`).first();
+const vis = (text) => page.locator(`text=${text} >> visible=true`).first();
 
 // Seed one finished workout 3 days ago: bench 100x8, 100x8, 95x8 (lb).
 const day = 86400000, t0 = Date.now() - 3 * day;
@@ -82,24 +83,24 @@ await shot('workout-complete');
 await btn('Done').click();
 
 step('history');
-await page.getByText('Seeded upper').first().waitFor();
+await vis('Seeded upper').waitFor();
 await shot('history');
-await page.getByText('Upper body').first().click();
-await page.getByText('Do this workout again').waitFor();
+await vis('Upper body').click();
+await vis('Do this workout again').waitFor();
 await shot('history-detail');
 await btn('Back').click();
 
 step('exercises tab');
 await page.getByRole('tab', { name: /Exercises/ }).click().catch(async () => page.getByText('Exercises').last().click());
-await page.getByPlaceholder('Search exercises').fill('bench');
-await page.getByText('Bench Press (Barbell)').first().click();
-await page.getByText('Est. 1-rep max').waitFor();
+await page.locator('[placeholder="Search exercises"] >> visible=true').first().fill('bench');
+await vis('Bench Press (Barbell)').click();
+await vis('Est. 1-rep max').waitFor();
 await shot('exercise-detail');
 await btn('Back').click();
 
 step('settings');
 await page.getByRole('tab', { name: /Settings/ }).click().catch(async () => page.getByText('Settings').last().click());
-await page.getByText('Units & progression').waitFor();
+await vis('Units & progression').waitFor();
 await shot('settings');
 
 step('dark mode start screen');
