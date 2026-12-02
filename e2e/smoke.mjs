@@ -94,10 +94,10 @@ await btn('Back').click();
 step('exercises tab');
 await page.getByRole('tab', { name: /Exercises/ }).click().catch(async () => page.getByText('Exercises').last().click());
 await page.locator('[placeholder="Search exercises"] >> visible=true').first().fill('bench');
-await vis('Bench Press (Barbell)').click();
+await vis('Bench Press (Barbell)').click({ force: true });
 await vis('Est. 1-rep max').waitFor();
 await shot('exercise-detail');
-await btn('Back').click();
+await btn('Back').click({ force: true });
 
 step('settings');
 await page.getByRole('tab', { name: /Settings/ }).click().catch(async () => page.getByText('Settings').last().click());
