@@ -37,28 +37,28 @@ await page.addInitScript((w) => { if (!localStorage.getItem('ov:w:seed1')) local
 try {
 step('open');
 await page.goto(url, { waitUntil: 'networkidle' });
-await page.getByText('Start workout').first().waitFor();
+await page.getByText('Start workout').filter({ visible: true }).first().waitFor();
 await shot('start-empty');
 
 step('add example templates');
 await btn('Add two examples').click();
-await page.getByText('Upper body').first().waitFor();
+await page.getByText('Upper body').filter({ visible: true }).first().waitFor();
 await shot('start-templates');
 
 step('start Upper body');
 await btn('Start').first().click();
-await page.getByText('Bench Press (Barbell)').first().waitFor();
-await page.getByText(/Next: 100 lb × 9/).first().waitFor();
+await page.getByText('Bench Press (Barbell)').filter({ visible: true }).first().waitFor();
+await page.getByText(/Next: 100 lb × 9/).filter({ visible: true }).first().waitFor();
 await shot('workout-suggestions');
 
 step('swap option on set 1');
 await page.getByRole('button', { name: /Previous 100 × 8, suggestion/ }).first().click();
-await page.getByText(/Next: 105 lb × 8/).first().waitFor();
+await page.getByText(/Next: 105 lb × 8/).filter({ visible: true }).first().waitFor();
 await shot('workout-swapped');
 
 step('log set 1 from suggestion (empty boxes)');
 await page.getByRole('checkbox', { name: 'Complete set' }).first().click();
-await page.getByText(/rest/).first().waitFor();
+await page.getByText(/rest/).filter({ visible: true }).first().waitFor();
 await shot('workout-set-logged-rest');
 
 step('type set 2 manually');
@@ -69,17 +69,17 @@ await btn('Skip').click();
 
 step('exercise menu');
 await page.getByRole('button', { name: 'Exercise options' }).first().click();
-await page.getByText('Target rep range (drives suggestions)').waitFor();
+await page.getByText('Target rep range (drives suggestions)').filter({ visible: true }).first().waitFor();
 await shot('exercise-menu');
 await btn('Done').click();
 
 step('finish');
 await btn('Finish').click();
-await page.getByText('Finish workout?').waitFor();
+await page.getByText('Finish workout?').filter({ visible: true }).first().waitFor();
 await shot('finish-dialog');
 await page.getByRole('button', { name: 'Finish', exact: true }).last().click();
-await page.getByText('Update template?').waitFor({ timeout: 3000 }).then(() => btn('Keep original').click()).catch(() => {});
-await page.getByText('Workout complete').waitFor();
+await page.getByText('Update template?').filter({ visible: true }).first().waitFor({ timeout: 3000 }).then(() => btn('Keep original').click()).catch(() => {});
+await page.getByText('Workout complete').filter({ visible: true }).first().waitFor();
 await shot('workout-complete');
 await btn('Done').click();
 
