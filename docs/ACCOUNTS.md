@@ -5,7 +5,7 @@ in their account instead of on the device. Without it, the app keeps working in 
 
 ## How it works
 
-- **Sign-in:** "Continue with Google", or a 6-digit code sent by email and typed into the app. The code
+- **Sign-in:** "Continue with Google". Optionally, a 6-digit code sent by email and typed into the app. The code
   option matters on iPhone: a home-screen web app can open Google's page or an email link in Safari,
   which signs in Safari instead of the app.
 - **Storage:** one table, `user_data`, with one row per record (settings, templates, each workout, the
@@ -26,8 +26,11 @@ in their account instead of on the device. Without it, the app keeps working in 
 3. **URLs:** go to **Authentication → URL Configuration**:
    - Site URL: `https://haleyfletch.github.io/overload/`
    - Redirect URLs: add `https://haleyfletch.github.io/overload/**`
-4. **Email code:** go to **Authentication → Emails → Magic Link** and make sure the template includes the code,
-   for example add a line: `Your Overload code: {{ .Token }}`
+4. **Email code (optional, skip for now):** Supabase's built-in email sender doesn't allow editing templates,
+   and the default email only has a link, which on iPhone opens in Safari instead of the app. To turn on
+   email-code sign-in later: add custom SMTP (Authentication → Emails → SMTP settings; a Gmail account with
+   an app password works), add `Your Overload code: {{ .Token }}` to the Magic Link template, then set the
+   repo variable `EMAIL_CODE_LOGIN` to `true`.
 5. **Keys:** go to **Project Settings → API** (or **API Keys**) and copy the **Project URL** and the
    **publishable** (or `anon`) key. Never use the `service_role` / secret key in the app.
 

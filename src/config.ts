@@ -7,6 +7,12 @@
 export const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
 export const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
 
+/**
+ * Email-code sign-in needs an edited Supabase email template (which needs custom SMTP on Supabase's
+ * free email sender). Off until EXPO_PUBLIC_EMAIL_CODE_LOGIN=true; see docs/ACCOUNTS.md.
+ */
+export const EMAIL_CODE_LOGIN = process.env.EXPO_PUBLIC_EMAIL_CODE_LOGIN === 'true';
+
 /** Accounts are on when the app was built with a Supabase project configured. */
 export const ACCOUNTS_ENABLED = SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY.length > 20;
 

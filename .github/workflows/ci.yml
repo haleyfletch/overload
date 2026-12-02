@@ -45,6 +45,7 @@ jobs:
           # Without them the app builds in on-device mode.
           EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_EMAIL_CODE_LOGIN: ${{ vars.EMAIL_CODE_LOGIN }}
       - name: Smoke test (iPhone-sized Chrome)
         run: |
           mkdir -p /tmp/site && cp -r dist /tmp/site/overload

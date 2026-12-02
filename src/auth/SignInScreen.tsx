@@ -3,6 +3,7 @@ import { Platform, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Field, Muted } from '../ui/components.tsx';
 import { useColors } from '../ui/theme.ts';
+import { EMAIL_CODE_LOGIN } from '../config.ts';
 import { supabase } from './supabase.ts';
 
 /**
@@ -54,14 +55,15 @@ export function SignInScreen() {
         {Platform.OS === 'web' ? (
           <>
             <Button block kind="red" disabled={busy} label="Continue with Google" onPress={() => void google()} />
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 6 }}>
+            {EMAIL_CODE_LOGIN ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 6 }}>
               <View style={{ flex: 1, height: 1, backgroundColor: c.line }} />
               <Muted>or use an email code</Muted>
               <View style={{ flex: 1, height: 1, backgroundColor: c.line }} />
-            </View>
+            </View> : null}
           </>
         ) : null}
 
+        {EMAIL_CODE_LOGIN || Platform.OS !== 'web' ? <>
         <Field
           value={email}
           onChangeText={(t) => { setEmail(t); if (sent) { setSent(false); setCode(''); } }}
@@ -90,6 +92,7 @@ export function SignInScreen() {
         ) : (
           <Button block disabled={busy} label="Email me a sign-in code" onPress={() => void sendCode()} />
         )}
+        </> : null}
         {msg ? <Text style={{ color: c.mute, fontSize: 15, textAlign: 'center' }}>{msg}</Text> : null}
       </View>
     </SafeAreaView>
