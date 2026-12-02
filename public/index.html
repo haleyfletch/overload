@@ -15,7 +15,10 @@
     <link rel="manifest" href="/overload/manifest.json" />
     <link rel="apple-touch-icon" href="/overload/apple-touch-icon.png" />
     <style id="expo-reset">
-      html, body { height: 100%; }
+      /* Match the app background so the status-bar area isn't white. */
+      :root { color-scheme: light dark; }
+      html, body { height: 100%; background-color: #efefeb; }
+      @media (prefers-color-scheme: dark) { html, body { background-color: #0f1010; } }
       body { overflow: hidden; }
       #root { display: flex; height: 100%; flex: 1; }
       /* iOS zooms into inputs smaller than 16px; keep it from doing that. */
