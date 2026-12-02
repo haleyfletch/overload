@@ -19,8 +19,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       # Core logic and storage tests need no dependencies.
@@ -30,17 +30,17 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: npm install
-      # Until a package-lock.json is committed, align Expo-managed versions on each build.
+      # Installs Expo-managed packages at versions matching the Expo SDK.
+      # Safe to re-run; replace with `npm ci` once package-lock.json is committed.
       - run: npm run setup
-        if: hashFiles('package-lock.json') == ''
       - run: npm run typecheck
       - run: npm run build:web
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
 
