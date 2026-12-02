@@ -16,8 +16,8 @@ Rules that keep porting and swapping storage cheap:
 
 1. **`src/core` imports nothing from React Native, Expo or storage.** Progression suggestions,
    1RM math, personal records and leaderboards live here. They would run unchanged on a server.
-2. **Screens never import a concrete store.** They call `useStore()` / `useStoreQuery()`, which
-   return whatever `createStore()` built. Switching to server storage is a change in one file.
+2. **Screens never import a concrete store.** They call `useStore()` / `useAppData()`. `AccountGate`
+   (src/auth) decides which store to provide: on-device, or the signed-in user's account.
 3. **Records are derived, not stored.** PRs are computed from the workout log, so they can't drift.
 
 ## Data model (sync-ready from day one)
@@ -37,21 +37,12 @@ lets friends' records line up for leaderboards. Never rename them; add new ones 
 Weights are stored as entered, with the workout's `unit`. Records and leaderboards convert to kg
 internally so people using lb and kg can be compared.
 
-## Moving to accounts and a server (later)
+## Accounts and server storage
 
-`DataStore` is already async and event-based, so a network store fits the same interface.
-The likely path:
-
-1. **Pick a backend.** Supabase (Postgres + auth + row-level security) fits well: workouts, templates
-   and exercises map to tables, each row with `owner_id`. Firebase would also work.
-2. **Add `SyncedStore`** implementing `DataStore`: reads and writes go to `LocalStore` first (fast,
-   works offline), then a background sync pushes records whose `updatedAt` is newer than the last
-   sync and pulls remote changes, merging by `updatedAt`. Soft-deleted rows sync like any other change.
-3. **First sign-in:** `exportSnapshot()` from the local store, set `ownerId` on every record, upload.
-4. **`createStore()`** returns `SyncedStore` when signed in, `LocalStore` otherwise.
-
-The active (in-progress) workout is saved on every edit; a synced store should debounce remote writes
-for it and only push the finished workout eagerly.
+Done. See [ACCOUNTS.md](ACCOUNTS.md). `LocalStore` runs on top of `RemoteKV`, a key-value layer backed by
+the `user_data` table in Supabase and kept in memory, so the store logic is identical in both modes.
+Possible later improvements: an offline cache for the gym's dead zones, and normalized tables if we
+need server-side queries over workouts.
 
 ## Friends and PR competition (later)
 

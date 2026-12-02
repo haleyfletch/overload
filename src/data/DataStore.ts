@@ -1,9 +1,8 @@
 /**
  * The one interface the UI talks to for persistence.
  *
- * Today: `LocalStore` (on-device). Later: a store backed by an API/database
- * (see docs/ARCHITECTURE.md). Screens never import a concrete store; they get one
- * from `createStore()` via React context, so swapping storage is a one-line change.
+ * Implemented by `LocalStore`, over device storage or over `RemoteKV` (the signed-in account).
+ * Screens never import a concrete store; `AccountGate` provides one via React context.
  *
  * Rules every implementation follows:
  * - All methods are async (a network store needs that; the local one doesn't mind).

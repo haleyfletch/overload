@@ -2,6 +2,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
 import { Switch, Text, View } from 'react-native';
 import { fmtNum, importV1, isV1Backup, type Snapshot, type Unit } from '../../src/core/index.ts';
+import { useAccount } from '../../src/auth/AccountGate.tsx';
 import { useAppData } from '../../src/state/AppData.tsx';
 import { Body, Button, Card, Chips, Field, H2, Label, Muted, Row, Screen, Segmented, Stepper } from '../../src/ui/components.tsx';
 import { useDialog, useToast } from '../../src/ui/Dialog.tsx';
@@ -27,6 +28,7 @@ export default function SettingsScreen() {
   const s = app.settings;
   const ask = useDialog();
   const toast = useToast();
+  const account = useAccount();
   const [restore, setRestore] = useState('');
   const incKey = s.unit === 'kg' ? 'incrementKg' : 'incrementLb';
 
@@ -58,7 +60,27 @@ export default function SettingsScreen() {
 
   return (
     <Screen title="Settings">
-      <H2 style={{ marginTop: 4 }}>Units & progression</H2>
+      {account.mode === 'account' ? (
+        <>
+          <H2 style={{ marginTop: 4 }}>Account</H2>
+          <Card>
+            <Body>{account.email ?? 'Signed in'}</Body>
+            <Muted>
+              {account.sync === 'saved' ? 'All changes saved to your account' : account.sync === 'saving' ? 'Saving…' : 'Can’t reach the server. Retrying, keep the app open.'}
+            </Muted>
+            <Button
+              small
+              label="Sign out"
+              style={{ alignSelf: 'flex-start', marginTop: 10 }}
+              onPress={async () => {
+                const ok = await ask({ title: 'Sign out?', message: 'Your workouts stay in your account. Sign in again to see them.', buttons: [{ label: 'Sign out', value: true, kind: 'red' }, { label: 'Cancel', value: false }] });
+                if (ok) await account.signOut();
+              }}
+            />
+          </Card>
+        </>
+      ) : null}
+      <H2 style={{ marginTop: account.mode === 'account' ? 22 : 4 }}>Units & progression</H2>
       <Card>
         <Row>
           <Body style={{ flex: 1 }}>Weight unit</Body>
@@ -104,7 +126,7 @@ export default function SettingsScreen() {
 
       <H2>Add to your iPhone</H2>
       <Card>
-        <Muted>In Safari, tap Share, then Add to Home Screen. Your workouts are saved on this device.</Muted>
+        <Muted>In Safari, tap Share, then Add to Home Screen. {account.mode === 'account' ? 'Your workouts are saved to your account.' : 'Your workouts are saved on this device.'}</Muted>
       </Card>
       <View style={{ height: 20 }} />
       <Text style={{ color: c.mute, fontSize: 12, textAlign: 'center' }}>Overload</Text>

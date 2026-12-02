@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "types": []
   },
-  "include": ["src/core/**/*.ts", "src/data/DataStore.ts", "src/data/kv.ts", "src/data/LocalStore.ts"]
+  "include": ["src/core/**/*.ts", "src/data/DataStore.ts", "src/data/kv.ts", "src/data/LocalStore.ts", "src/data/RemoteKV.ts"]
 }

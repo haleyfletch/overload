@@ -1,12 +1,10 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { DataStore, StoreEvent } from './DataStore.ts';
-import { createStore } from './createStore.ts';
 
 const StoreContext = createContext<DataStore | null>(null);
 
-export function StoreProvider({ children, store }: { children: ReactNode; store?: DataStore }) {
-  const value = useMemo(() => store ?? createStore(), [store]);
-  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+export function StoreProvider({ children, store }: { children: ReactNode; store: DataStore }) {
+  return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
 }
 
 export function useStore(): DataStore {

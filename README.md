@@ -13,7 +13,8 @@ It's modeled on Strong and built with Expo / React Native + TypeScript, so it ru
 - [x] Screens: active workout with suggestions, templates, history, exercises, settings, rest timer
 - [x] Home-screen install (icon, name, full screen)
 - [x] CI smoke test: clicks through a full workout in an iPhone-sized browser on every push
-- [ ] Accounts + sync, friends and PR leaderboards (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md))
+- [x] Accounts: sign in with Google or an email code; data stored in your account (setup: [docs/ACCOUNTS.md](docs/ACCOUNTS.md))
+- [ ] Friends and PR leaderboards (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md))
 
 ## Run it
 

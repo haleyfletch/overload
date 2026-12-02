@@ -32,7 +32,11 @@ const seed = {
     { id: 's2', type: 'working', weight: 100, reps: 8, done: true },
     { id: 's3', type: 'working', weight: 95, reps: 8, done: true }] }],
 };
-await page.addInitScript((w) => { if (!localStorage.getItem('ov:w:seed1')) localStorage.setItem('ov:w:seed1', JSON.stringify(w)); }, seed);
+// Test in on-device mode (no sign-in), whether or not this build has accounts configured.
+await page.addInitScript((w) => {
+  localStorage.setItem('overload:localMode', '1');
+  if (!localStorage.getItem('ov:w:seed1')) localStorage.setItem('ov:w:seed1', JSON.stringify(w));
+}, seed);
 
 try {
 step('open');

@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { StoreProvider } from '../src/data/StoreContext.tsx';
+import { AccountGate } from '../src/auth/AccountGate.tsx';
 import { AppDataProvider } from '../src/state/AppData.tsx';
 import { ActiveWorkoutProvider } from '../src/state/ActiveWorkout.tsx';
 import { DialogProvider, ToastProvider } from '../src/ui/Dialog.tsx';
@@ -23,18 +23,19 @@ function Nav() {
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <StoreProvider>
-        <AppDataProvider>
-          <ActiveWorkoutProvider>
-            <ToastProvider>
-              <DialogProvider>
-                <StatusBar style="auto" />
+      <ToastProvider>
+        <DialogProvider>
+          <StatusBar style="auto" />
+          {/* AccountGate picks where data lives (this device, or the signed-in account) and shows sign-in when needed. */}
+          <AccountGate>
+            <AppDataProvider>
+              <ActiveWorkoutProvider>
                 <Nav />
-              </DialogProvider>
-            </ToastProvider>
-          </ActiveWorkoutProvider>
-        </AppDataProvider>
-      </StoreProvider>
+              </ActiveWorkoutProvider>
+            </AppDataProvider>
+          </AccountGate>
+        </DialogProvider>
+      </ToastProvider>
     </SafeAreaProvider>
   );
 }

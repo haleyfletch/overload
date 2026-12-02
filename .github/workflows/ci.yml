@@ -40,6 +40,11 @@ jobs:
       - run: npm run setup
       - run: npm run typecheck
       - run: npm run build:web
+        env:
+          # Set these under Settings -> Secrets and variables -> Actions -> Variables (see docs/ACCOUNTS.md).
+          # Without them the app builds in on-device mode.
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
       - name: Smoke test (iPhone-sized Chrome)
         run: |
           mkdir -p /tmp/site && cp -r dist /tmp/site/overload
