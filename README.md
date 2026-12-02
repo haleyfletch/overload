@@ -10,8 +10,9 @@ It's modeled on Strong and built with Expo / React Native + TypeScript, so it ru
 - [x] Storage layer: on-device storage behind a swappable `DataStore` interface (tested)
 - [x] Import from the first web version's backup
 - [x] CI: tests, typecheck, web build and deploy to GitHub Pages
-- [ ] Screens: active workout, templates, history, exercises, settings, rest timer
-- [ ] Home-screen install (PWA) polish
+- [x] Screens: active workout with suggestions, templates, history, exercises, settings, rest timer
+- [x] Home-screen install (icon, name, full screen)
+- [x] CI smoke test: clicks through a full workout in an iPhone-sized browser on every push
 - [ ] Accounts + sync, friends and PR leaderboards (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md))
 
 ## Run it
