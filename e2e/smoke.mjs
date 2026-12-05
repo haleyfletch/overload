@@ -75,7 +75,11 @@ await page.getByRole('checkbox', { name: 'Complete set' }).nth(1).click();
 await btn('Skip').click();
 
 step('single-leg exercise');
-await btn('+ Add exercises').click().catch(async () => page.getByText('+ Add exercises').filter({ visible: true }).first().click());
+{
+  const add = page.getByText('+ Add exercises').filter({ visible: true }).first();
+  await add.scrollIntoViewIfNeeded().catch(() => {});
+  await add.click({ timeout: 5000 }).catch(() => add.evaluate((el) => (el.closest('[role=button]') ?? el).click()));
+}
 await page.locator('[placeholder="Search exercises"] >> visible=true').first().fill('bulgarian');
 await page.getByText('Bulgarian Split Squat (Dumbbell)').filter({ visible: true }).first().click({ force: true });
 await page.locator('role=button[name=/^Add \\(1\\)/] >> visible=true').first().click();
