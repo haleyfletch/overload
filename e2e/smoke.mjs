@@ -81,7 +81,12 @@ step('single-leg exercise');
   await add.click({ timeout: 5000 }).catch(() => add.evaluate((el) => (el.closest('[role=button]') ?? el).click()));
 }
 await page.locator('[placeholder="Search exercises"] >> visible=true').first().fill('bulgarian');
-await page.getByText('Bulgarian Split Squat (Dumbbell)').filter({ visible: true }).first().click({ force: true });
+await page.waitForTimeout(700); // let the sheet finish sliding up
+{
+  const row = page.getByText('Bulgarian Split Squat (Dumbbell)').filter({ visible: true }).first();
+  await row.scrollIntoViewIfNeeded().catch(() => {});
+  await row.click({ timeout: 5000 }).catch(() => row.evaluate((el) => (el.closest('[role=button]') ?? el).click()));
+}
 await page.locator('role=button[name=/^Add \\(1\\)/] >> visible=true').first().click();
 await page.getByText(/Next: 25 lb × 10 per side/).filter({ visible: true }).first().waitFor();
 await page.getByText(/Right side was 1 rep behind/).filter({ visible: true }).first().waitFor();
