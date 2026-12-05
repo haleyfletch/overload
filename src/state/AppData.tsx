@@ -33,6 +33,8 @@ export interface AppData {
   exercise(id: ID): ExerciseDef;
   label(id: ID): string;
   prefsFor(id: ID): ExercisePrefs;
+  /** Single-leg / single-arm: log left and right reps separately. */
+  isUnilateral(id: ID): boolean;
   updateSettings(patch: Partial<Settings>): Promise<void>;
   updatePrefs(id: ID, patch: Partial<ExercisePrefs>): Promise<void>;
 }
@@ -83,6 +85,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const exercise = useCallback((id: ID) => byId.get(id) ?? UNKNOWN(id), [byId]);
   const label = useCallback((id: ID) => exerciseLabel(byId.get(id) ?? UNKNOWN(id)), [byId]);
   const prefsFor = useCallback((id: ID) => resolvePrefs(id, prefs, settings), [prefs, settings]);
+  const isUnilateral = useCallback((id: ID) => prefs[id]?.unilateral ?? byId.get(id)?.unilateral ?? false, [prefs, byId]);
   const updateSettings = useCallback((patch: Partial<Settings>) => store.saveSettings({ ...settings, ...patch }), [store, settings]);
   const updatePrefs = useCallback(
     (id: ID, patch: Partial<ExercisePrefs>) => {
@@ -97,7 +100,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   const value: AppData = {
     ready, store, settings, prefs, templates, customExercises, workouts, allExercises,
-    exercise, label, prefsFor, updateSettings, updatePrefs,
+    exercise, label, prefsFor, isUnilateral, updateSettings, updatePrefs,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

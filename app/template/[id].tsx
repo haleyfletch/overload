@@ -81,7 +81,7 @@ export default function TemplateEditor() {
           <View key={`${it.exerciseId}-${i}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: c.line }}>
             <View style={{ flex: 1 }}>
               <Text style={{ color: c.ink, fontWeight: '600', fontSize: 16 }}>{app.label(it.exerciseId)}</Text>
-              <Muted style={{ fontSize: 13 }}>{app.prefsFor(it.exerciseId).repMin}–{app.prefsFor(it.exerciseId).repMax} reps</Muted>
+              <Muted style={{ fontSize: 13 }}>{app.prefsFor(it.exerciseId).repMin}–{app.prefsFor(it.exerciseId).repMax} reps{app.isUnilateral(it.exerciseId) ? ' per side' : ''}</Muted>
             </View>
             <Stepper value={it.sets} min={1} max={12} accessibilityLabel="Sets" onChange={(v) => setItems((L) => L.map((x, k) => (k === i ? { ...x, sets: v } : x)))} />
             <IconBtn label="↑" a11y="Move up" disabled={i === 0} onPress={() => setItems((L) => { const n = [...L]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; return n; })} />

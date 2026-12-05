@@ -8,12 +8,15 @@
  * perform the current workload for one to two repetitions over the desired number").
  */
 import type { ExercisePrefs, ID, Settings, Unit, Workout } from './types.ts';
-import { convertWeight, floorTo, fmtNum, isLive } from './util.ts';
+import { convertWeight, effectiveReps, floorTo, fmtNum, isLive, isSplit } from './util.ts';
 import { e1rm } from './records.ts';
 
 export interface PastSet {
   weight: number | null;
+  /** Reps that count (the weaker side for single-leg / single-arm sets). */
   reps: number;
+  /** Left/right reps, for single-leg / single-arm sets. */
+  sides?: [number, number];
 }
 
 /** One earlier session of an exercise: its completed working sets, in order. */
@@ -80,7 +83,7 @@ export function suggestSet(input: SuggestInput): SuggestResult {
   const p = pick(last);
   const w = p.weight ?? 0;
   const r = p.reps;
-  const previous: PastSet = { weight: p.weight, reps: r };
+  const previous: PastSet = { weight: p.weight, reps: r, ...(p.sides ? { sides: p.sides } : {}) };
   const u = ' ' + unit;
 
   if (bodyweight || !w) {
@@ -159,8 +162,12 @@ export function sessionsFor(workouts: Workout[], exerciseId: ID, unit: Unit, exc
     for (const ex of w.exercises) {
       if (ex.exerciseId !== exerciseId) continue;
       const sets = ex.sets
-        .filter((s) => s.done && s.type === 'working' && (s.reps ?? 0) > 0)
-        .map((s) => ({ weight: s.weight == null ? null : convertWeight(s.weight, w.unit, unit), reps: s.reps as number }));
+        .filter((s) => s.done && s.type === 'working' && effectiveReps(s) > 0)
+        .map((s): PastSet => ({
+          weight: s.weight == null ? null : convertWeight(s.weight, w.unit, unit),
+          reps: effectiveReps(s),
+          ...(isSplit(s) ? { sides: [s.reps ?? 0, s.repsRight ?? 0] as [number, number] } : {}),
+        }));
       if (sets.length) out.push({ workoutId: w.id, date: w.startedAt, sets });
     }
     if (out.length >= limit) break;
@@ -174,6 +181,7 @@ export function resolvePrefs(exerciseId: ID, prefs: Record<ID, ExercisePrefs>, s
     repMin: p.repMin ?? settings.defaultRepMin,
     repMax: p.repMax ?? settings.defaultRepMax,
     restSec: p.restSec ?? settings.defaultRestSec,
+    ...(p.unilateral !== undefined ? { unilateral: p.unilateral } : {}),
   };
 }
 
@@ -200,7 +208,7 @@ export function suggestForActiveSet(args: {
   let currentPrevious: PastSet | null = null;
   for (let k = setIndex - 1; k >= 0; k--) {
     const q = ex.sets[k];
-    if (q.type !== 'warmup' && q.done && q.reps) { currentPrevious = { weight: q.weight, reps: q.reps }; break; }
+    if (q.type !== 'warmup' && q.done && effectiveReps(q)) { currentPrevious = { weight: q.weight, reps: effectiveReps(q) }; break; }
   }
   const p = resolvePrefs(ex.exerciseId, prefs, settings);
   const res = suggestSet({

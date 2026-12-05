@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Text, View } from 'react-native';
-import { e1rm, fmtNum } from '../../src/core/index.ts';
+import { e1rm, effectiveReps, fmtNum, repsLabel } from '../../src/core/index.ts';
 import { useActiveWorkout } from '../../src/state/ActiveWorkout.tsx';
 import { useAppData } from '../../src/state/AppData.tsx';
 import { Button, Card, Muted, Screen } from '../../src/ui/components.tsx';
@@ -62,10 +62,10 @@ export default function WorkoutDetail() {
               <View key={s.id} style={{ flexDirection: 'row', gap: 10, paddingVertical: 3, alignItems: 'center' }}>
                 <Text style={{ width: 24, color: s.type === 'warmup' ? c.warm : c.mute, fontWeight: '800' }}>{s.type === 'warmup' ? 'W' : ++n}</Text>
                 <Text style={{ color: c.ink, fontSize: 15, fontVariant: ['tabular-nums'] }}>
-                  {s.weight ? `${fmtNum(s.weight)} ${w.unit} × ` : ''}{s.reps}
+                  {s.weight ? `${fmtNum(s.weight)} ${w.unit} × ` : ''}{repsLabel(s)}
                 </Text>
                 {s.isPR ? <Text style={{ color: c.green, fontWeight: '800', fontSize: 12 }}>PR</Text> : null}
-                <Text style={{ marginLeft: 'auto', color: c.mute, fontSize: 13 }}>{s.weight && s.reps ? `1RM ${Math.round(e1rm(s.weight, s.reps))}` : ''}</Text>
+                <Text style={{ marginLeft: 'auto', color: c.mute, fontSize: 13 }}>{s.weight && effectiveReps(s) ? `1RM ${Math.round(e1rm(s.weight, effectiveReps(s)))}` : ''}</Text>
               </View>
             ))}
           </Card>

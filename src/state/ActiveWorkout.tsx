@@ -34,10 +34,10 @@ interface ActiveCtx {
 
 const Ctx = createContext<ActiveCtx | null>(null);
 
-export const emptySet = (): WorkoutSet => ({ id: newId(), type: 'working', weight: null, reps: null, done: false });
+export const emptySet = (unilateral = false): WorkoutSet => ({ id: newId(), type: 'working', weight: null, reps: null, ...(unilateral ? { repsRight: null } : {}), done: false });
 
 export function ActiveWorkoutProvider({ children }: { children: ReactNode }) {
-  const { store, settings, workouts } = useAppData();
+  const { store, settings, workouts, isUnilateral } = useAppData();
   const [active, setActive] = useState<Workout | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [rest, setRest] = useState<RestState | null>(null);
@@ -96,9 +96,9 @@ export function ActiveWorkoutProvider({ children }: { children: ReactNode }) {
       finishedAt: null,
       unit: settings.unit,
       notes: '',
-      exercises: items.map((i) => ({ id: newId(), exerciseId: i.exerciseId, sets: Array.from({ length: Math.max(1, i.sets) }, emptySet) })),
+      exercises: items.map((i) => ({ id: newId(), exerciseId: i.exerciseId, sets: Array.from({ length: Math.max(1, i.sets) }, () => emptySet(isUnilateral(i.exerciseId))) })),
     }, true);
-  }, [commit, settings.unit]);
+  }, [commit, settings.unit, isUnilateral]);
 
   const update = useCallback((fn: (w: Workout) => Workout) => {
     if (!ref.current) return;

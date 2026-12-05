@@ -5,7 +5,7 @@
  */
 import { memo, useEffect, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { fmtNum, suggestForActiveSet, type Workout, type WorkoutSet } from '../core/index.ts';
+import { fmtNum, suggestForActiveSet, type PastSet, type Workout, type WorkoutSet } from '../core/index.ts';
 import { useAppData } from '../state/AppData.tsx';
 import { emptySet, useActiveWorkout } from '../state/ActiveWorkout.tsx';
 import { unlockAudio } from './beep.ts';
@@ -29,6 +29,7 @@ export function ExerciseCard({ workout, exIndex, onMenu, onSetMenu, onInfo }: Pr
   const def = app.exercise(ex.exerciseId);
   const p = app.prefsFor(ex.exerciseId);
   const unit = app.settings.unit;
+  const uni = app.isUnilateral(ex.exerciseId);
 
   const sugg = ex.sets.map((_, si) =>
     suggestForActiveSet({ active: workout, exIndex, setIndex: si, finished: app.workouts, prefs: app.prefs, settings: app.settings, bodyweight: def.equipment === 'bodyweight' }),
@@ -50,7 +51,13 @@ export function ExerciseCard({ workout, exIndex, onMenu, onSetMenu, onInfo }: Pr
     const weight = s.weight ?? o?.weight ?? null;
     const reps = s.reps ?? o?.reps ?? null;
     if (!reps) return; // nothing to log yet
-    setSet(si, { weight, reps, done: true });
+    if (uni) {
+      const right = s.repsRight ?? o?.reps ?? null;
+      if (!right) return;
+      setSet(si, { weight, reps, repsRight: right, done: true });
+    } else {
+      setSet(si, { weight, reps, done: true });
+    }
     startRest(s.type === 'warmup' ? Math.min(60, p.restSec) : p.restSec);
   };
 
@@ -72,16 +79,17 @@ export function ExerciseCard({ workout, exIndex, onMenu, onSetMenu, onInfo }: Pr
         </Pressable>
       </View>
       <Text style={{ color: c.mute, fontSize: 13, paddingHorizontal: 4, paddingBottom: 6 }}>
-        {p.repMin}–{p.repMax} reps · {p.restSec ? mmss(p.restSec) + ' rest' : 'no rest timer'}
+        {p.repMin}–{p.repMax} reps{uni ? ' per side' : ''} · {p.restSec ? mmss(p.restSec) + ' rest' : 'no rest timer'}
       </Text>
       {next?.chosen ? (
         <View style={{ flexDirection: 'row', gap: 6, paddingHorizontal: 4, paddingBottom: 8 }}>
           <Text style={{ color: c.green, fontWeight: '800' }}>↗</Text>
           <Text style={{ color: c.green, fontSize: 13, flex: 1, lineHeight: 18 }}>
             <Text style={{ fontWeight: '800' }}>
-              Next: {next.chosen.weight != null ? `${fmtNum(next.chosen.weight)} ${unit} × ` : ''}{next.chosen.reps}.{' '}
+              Next: {next.chosen.weight != null ? `${fmtNum(next.chosen.weight)} ${unit} × ` : ''}{next.chosen.reps}{uni ? ' per side' : ''}.{' '}
             </Text>
             {next.chosen.why}
+            {uni ? sideNote(next.previous) : ''}
             {next.options.length > 1 ? ' Tap Previous to switch options.' : ''}
           </Text>
         </View>
@@ -91,7 +99,14 @@ export function ExerciseCard({ workout, exIndex, onMenu, onSetMenu, onInfo }: Pr
         <HeaderCell c={c} w={42} label="Set" />
         <HeaderCell c={c} flex={1.25} label="Previous" />
         <HeaderCell c={c} flex={1} label={unit} />
-        <HeaderCell c={c} flex={1} label="Reps" />
+        {uni ? (
+          <>
+            <HeaderCell c={c} flex={0.75} label="L" />
+            <HeaderCell c={c} flex={0.75} label="R" />
+          </>
+        ) : (
+          <HeaderCell c={c} flex={1} label="Reps" />
+        )}
         <HeaderCell c={c} w={48} label="✓" />
       </View>
       {ex.sets.map((s, si) => {
@@ -103,13 +118,15 @@ export function ExerciseCard({ workout, exIndex, onMenu, onSetMenu, onInfo }: Pr
             c={c}
             set={s}
             label={label}
-            previous={g?.previous ? `${g.previous.weight != null ? fmtNum(g.previous.weight) : 'BW'} × ${g.previous.reps}` : '—'}
+            previous={g?.previous ? `${g.previous.weight != null ? fmtNum(g.previous.weight) : 'BW'} × ${g.previous.sides ? g.previous.sides.join('/') : g.previous.reps}` : '—'}
+            uni={uni}
             tag={!s.done && g?.chosen ? g.chosen.tag : ''}
             canSwap={!s.done && !!g && g.options.length > 1}
             phWeight={g?.chosen?.weight != null ? fmtNum(g.chosen.weight) : ''}
             phReps={g?.chosen ? String(g.chosen.reps) : ''}
             onWeight={(v) => setSet(si, { weight: v })}
             onReps={(v) => setSet(si, { reps: v })}
+            onRepsRight={(v) => setSet(si, { repsRight: v })}
             onCheck={() => onCheck(si)}
             onSwap={() => onSwap(si)}
             onSetMenu={() => onSetMenu(si)}
@@ -118,13 +135,22 @@ export function ExerciseCard({ workout, exIndex, onMenu, onSetMenu, onInfo }: Pr
       })}
       <Pressable
         accessibilityRole="button"
-        onPress={() => update((w) => ({ ...w, exercises: w.exercises.map((e, i) => (i === exIndex ? { ...e, sets: [...e.sets, emptySet()] } : e)) }))}
+        onPress={() => update((w) => ({ ...w, exercises: w.exercises.map((e, i) => (i === exIndex ? { ...e, sets: [...e.sets, emptySet(uni)] } : e)) }))}
         style={{ minHeight: 40, borderRadius: 10, backgroundColor: c.field, alignItems: 'center', justifyContent: 'center', marginTop: 6 }}
       >
         <Text style={{ color: c.ink, fontWeight: '600' }}>+ Add set</Text>
       </Pressable>
     </Card>
   );
+}
+
+/** "Right side was 1 rep behind." when last time's sides differed. */
+function sideNote(prev: PastSet | null): string {
+  if (!prev?.sides) return '';
+  const [l, r] = prev.sides;
+  if (l === r) return '';
+  const d = Math.abs(l - r);
+  return ` ${l < r ? 'Left' : 'Right'} side was ${d} rep${d > 1 ? 's' : ''} behind last time.`;
 }
 
 function HeaderCell({ c, label, w, flex }: { c: Colors; label: string; w?: number; flex?: number }) {
@@ -142,6 +168,8 @@ const SetRow = memo(function SetRow(props: {
   phReps: string;
   onWeight: (v: number | null) => void;
   onReps: (v: number | null) => void;
+  onRepsRight: (v: number | null) => void;
+  uni: boolean;
   onCheck: () => void;
   onSwap: () => void;
   onSetMenu: () => void;
@@ -149,9 +177,11 @@ const SetRow = memo(function SetRow(props: {
   const { c, set } = props;
   const [wText, setW] = useState(set.weight == null ? '' : fmtNum(set.weight));
   const [rText, setR] = useState(set.reps == null ? '' : String(set.reps));
+  const [rrText, setRR] = useState(set.repsRight == null ? '' : String(set.repsRight));
   // Keep the text in sync when the model changes from outside (e.g. ✓ filled in the suggestion).
   useEffect(() => { if (parseNum(wText) !== set.weight) setW(set.weight == null ? '' : fmtNum(set.weight)); }, [set.weight]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (parseNum(rText, true) !== set.reps) setR(set.reps == null ? '' : String(set.reps)); }, [set.reps]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (parseNum(rrText, true) !== (set.repsRight ?? null)) setRR(set.repsRight == null ? '' : String(set.repsRight)); }, [set.repsRight]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const bg = set.done ? c.done : 'transparent';
   const cell = { height: 38, borderRadius: 9, backgroundColor: set.done ? 'transparent' : c.field, color: c.ink, textAlign: 'center' as const, fontSize: 18, fontWeight: '700' as const, marginHorizontal: 3, paddingHorizontal: 2 };
@@ -183,15 +213,27 @@ const SetRow = memo(function SetRow(props: {
         style={[cell, { flex: 1, minWidth: 0 }]}
       />
       <TextInput
-        accessibilityLabel="Reps"
+        accessibilityLabel={props.uni ? 'Left reps' : 'Reps'}
         value={rText}
         placeholder={props.phReps}
         placeholderTextColor={c.green}
         keyboardType="number-pad"
         selectTextOnFocus
         onChangeText={(t) => { setR(t); props.onReps(parseNum(t, true)); }}
-        style={[cell, { flex: 1, minWidth: 0 }]}
+        style={[cell, { flex: props.uni ? 0.75 : 1, minWidth: 0 }]}
       />
+      {props.uni ? (
+        <TextInput
+          accessibilityLabel="Right reps"
+          value={rrText}
+          placeholder={props.phReps}
+          placeholderTextColor={c.green}
+          keyboardType="number-pad"
+          selectTextOnFocus
+          onChangeText={(t) => { setRR(t); props.onRepsRight(parseNum(t, true)); }}
+          style={[cell, { flex: 0.75, minWidth: 0 }]}
+        />
+      ) : null}
       <View style={{ width: 48, alignItems: 'center' }}>
         <Pressable
           accessibilityRole="checkbox"

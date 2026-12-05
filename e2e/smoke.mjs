@@ -30,7 +30,10 @@ const seed = {
     { id: 's0', type: 'warmup', weight: 45, reps: 10, done: true },
     { id: 's1', type: 'working', weight: 100, reps: 8, done: true },
     { id: 's2', type: 'working', weight: 100, reps: 8, done: true },
-    { id: 's3', type: 'working', weight: 95, reps: 8, done: true }] }],
+    { id: 's3', type: 'working', weight: 95, reps: 8, done: true }] },
+    { id: 'e2', exerciseId: 'b-bulgarian-split-squat-dumbbell', sets: [
+    { id: 'u1', type: 'working', weight: 25, reps: 10, repsRight: 9, done: true },
+    { id: 'u2', type: 'working', weight: 25, reps: 10, repsRight: 9, done: true }] }],
 };
 // Test in on-device mode (no sign-in), whether or not this build has accounts configured.
 await page.addInitScript((w) => {
@@ -70,6 +73,21 @@ await page.getByLabel('Weight').nth(1).fill('100');
 await page.getByLabel('Reps').nth(1).fill('10');
 await page.getByRole('checkbox', { name: 'Complete set' }).nth(1).click();
 await btn('Skip').click();
+
+step('single-leg exercise');
+await btn('+ Add exercises').click().catch(async () => page.getByText('+ Add exercises').filter({ visible: true }).first().click());
+await page.locator('[placeholder="Search exercises"] >> visible=true').first().fill('bulgarian');
+await page.getByText('Bulgarian Split Squat (Dumbbell)').filter({ visible: true }).first().click({ force: true });
+await page.locator('role=button[name=/^Add \\(1\\)/] >> visible=true').first().click();
+await page.getByText(/Next: 25 lb × 10 per side/).filter({ visible: true }).first().waitFor();
+await page.getByText(/Right side was 1 rep behind/).filter({ visible: true }).first().waitFor();
+await page.getByText(/Next: 25 lb × 10 per side/).filter({ visible: true }).first().scrollIntoViewIfNeeded();
+await shot('single-leg-suggestion');
+await page.getByLabel('Left reps').first().fill('11');
+await page.getByLabel('Right reps').first().fill('10');
+await page.getByLabel('Left reps').first().locator('xpath=ancestor::div[.//*[@aria-label="Complete set"]][1]').getByRole('checkbox', { name: 'Complete set' }).click();
+await btn('Skip').click().catch(() => {});
+await shot('single-leg-logged');
 
 step('exercise menu');
 await page.getByRole('button', { name: 'Exercise options' }).first().click();

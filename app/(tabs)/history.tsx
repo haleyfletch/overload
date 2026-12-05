@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
-import { e1rm, fmtNum } from '../../src/core/index.ts';
+import { e1rm, effectiveReps, fmtNum, repsLabel } from '../../src/core/index.ts';
 import { prCount, workoutVolume } from '../../src/ui/workoutStats.ts';
 import { useAppData } from '../../src/state/AppData.tsx';
 import { H2, Muted, Screen } from '../../src/ui/components.tsx';
@@ -41,12 +41,12 @@ export default function HistoryScreen() {
               <View style={{ marginTop: 6 }}>
                 {w.exercises.map((e) => {
                   const ds = e.sets.filter((s) => s.done && s.type !== 'warmup');
-                  const best = ds.reduce<(typeof ds)[number] | null>((b, s) => (!b || e1rm(s.weight ?? 0, s.reps ?? 0) > e1rm(b.weight ?? 0, b.reps ?? 0) ? s : b), null);
+                  const best = ds.reduce<(typeof ds)[number] | null>((b, s) => (!b || e1rm(s.weight ?? 0, effectiveReps(s)) > e1rm(b.weight ?? 0, effectiveReps(b)) ? s : b), null);
                   return (
                     <View key={e.id} style={{ flexDirection: 'row', gap: 8 }}>
                       <Text numberOfLines={1} style={{ flex: 1, color: c.ink, fontSize: 15 }}>{ds.length} × {app.label(e.exerciseId)}</Text>
                       <Text style={{ color: c.mute, fontSize: 15, fontVariant: ['tabular-nums'] }}>
-                        {best ? `${best.weight ? fmtNum(best.weight) + ' × ' : ''}${best.reps}` : ''}
+                        {best ? `${best.weight ? fmtNum(best.weight) + ' × ' : ''}${repsLabel(best)}` : ''}
                       </Text>
                     </View>
                   );

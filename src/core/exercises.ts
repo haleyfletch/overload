@@ -12,7 +12,7 @@ export const EQUIPMENT_LABEL: Record<Equipment, string> = {
   other: 'Other',
 };
 
-const LIB: [string, Category, Equipment][] = [
+const LIB: [string, Category, Equipment, boolean?][] = [
   ['Bench Press', 'Chest', 'barbell'], ['Incline Bench Press', 'Chest', 'barbell'], ['Decline Bench Press', 'Chest', 'barbell'],
   ['Bench Press', 'Chest', 'dumbbell'], ['Incline Bench Press', 'Chest', 'dumbbell'], ['Chest Fly', 'Chest', 'dumbbell'],
   ['Chest Fly', 'Chest', 'machine'], ['Cable Crossover', 'Chest', 'cable'], ['Chest Press', 'Chest', 'machine'],
@@ -21,15 +21,19 @@ const LIB: [string, Category, Equipment][] = [
   ['Row', 'Back', 'dumbbell'], ['Seated Row', 'Back', 'cable'], ['Lat Pulldown', 'Back', 'cable'],
   ['Pull Up', 'Back', 'bodyweight'], ['Chin Up', 'Back', 'bodyweight'], ['T-Bar Row', 'Back', 'machine'],
   ['Back Extension', 'Back', 'bodyweight'], ['Shrug', 'Back', 'dumbbell'], ['Face Pull', 'Back', 'cable'],
+  ['Single Arm Row', 'Back', 'dumbbell', true], ['Single Arm Lat Pulldown', 'Back', 'cable', true],
   ['Squat', 'Legs', 'barbell'], ['Front Squat', 'Legs', 'barbell'], ['Romanian Deadlift', 'Legs', 'barbell'],
   ['Romanian Deadlift', 'Legs', 'dumbbell'], ['Hip Thrust', 'Legs', 'barbell'], ['Leg Press', 'Legs', 'machine'],
   ['Hack Squat', 'Legs', 'machine'], ['Leg Extension', 'Legs', 'machine'], ['Lying Leg Curl', 'Legs', 'machine'],
-  ['Seated Leg Curl', 'Legs', 'machine'], ['Bulgarian Split Squat', 'Legs', 'dumbbell'], ['Walking Lunge', 'Legs', 'dumbbell'],
+  ['Seated Leg Curl', 'Legs', 'machine'], ['Bulgarian Split Squat', 'Legs', 'dumbbell', true], ['Walking Lunge', 'Legs', 'dumbbell', true],
   ['Goblet Squat', 'Legs', 'dumbbell'], ['Standing Calf Raise', 'Legs', 'machine'], ['Seated Calf Raise', 'Legs', 'machine'],
-  ['Hip Abduction', 'Legs', 'machine'], ['Hip Adduction', 'Legs', 'machine'], ['Glute Kickback', 'Legs', 'cable'],
+  ['Hip Abduction', 'Legs', 'machine'], ['Hip Adduction', 'Legs', 'machine'], ['Glute Kickback', 'Legs', 'cable', true],
+  ['Single Leg Romanian Deadlift', 'Legs', 'dumbbell', true], ['Step Up', 'Legs', 'dumbbell', true], ['Reverse Lunge', 'Legs', 'dumbbell', true],
+  ['Single Leg Press', 'Legs', 'machine', true], ['Single Leg Extension', 'Legs', 'machine', true], ['Single Leg Curl', 'Legs', 'machine', true],
+  ['Pistol Squat', 'Legs', 'bodyweight', true], ['Single Leg Glute Bridge', 'Legs', 'bodyweight', true], ['Single Leg Calf Raise', 'Legs', 'bodyweight', true],
   ['Overhead Press', 'Shoulders', 'barbell'], ['Shoulder Press', 'Shoulders', 'dumbbell'], ['Shoulder Press', 'Shoulders', 'machine'],
   ['Arnold Press', 'Shoulders', 'dumbbell'], ['Lateral Raise', 'Shoulders', 'dumbbell'], ['Lateral Raise', 'Shoulders', 'cable'],
-  ['Front Raise', 'Shoulders', 'dumbbell'], ['Reverse Fly', 'Shoulders', 'dumbbell'], ['Reverse Fly', 'Shoulders', 'machine'],
+  ['Front Raise', 'Shoulders', 'dumbbell'], ['Single Arm Shoulder Press', 'Shoulders', 'dumbbell', true], ['Reverse Fly', 'Shoulders', 'dumbbell'], ['Reverse Fly', 'Shoulders', 'machine'],
   ['Upright Row', 'Shoulders', 'barbell'],
   ['Bicep Curl', 'Arms', 'barbell'], ['Bicep Curl', 'Arms', 'dumbbell'], ['Hammer Curl', 'Arms', 'dumbbell'],
   ['Preacher Curl', 'Arms', 'machine'], ['Bicep Curl', 'Arms', 'cable'], ['Triceps Pushdown', 'Arms', 'cable'],
@@ -48,7 +52,7 @@ export const builtInId = (name: string, equipment: Equipment): ID =>
   'b-' + `${name}-${equipment}`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 export const BUILT_IN_EXERCISES: readonly ExerciseDef[] = Object.freeze(
-  LIB.map(([name, category, equipment]) => ({ id: builtInId(name, equipment), name, category, equipment })),
+  LIB.map(([name, category, equipment, unilateral]) => ({ id: builtInId(name, equipment), name, category, equipment, ...(unilateral ? { unilateral: true } : {}) })),
 );
 
 export function exerciseLabel(x: ExerciseDef): string {

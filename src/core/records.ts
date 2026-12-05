@@ -4,7 +4,7 @@
  * so records from friends using different units compare directly.
  */
 import type { ID, Workout } from './types.ts';
-import { isLive, toKg } from './util.ts';
+import { effectiveReps, isLive, toKg, totalReps } from './util.ts';
 
 /** Estimated one-rep max (Epley). */
 export const e1rm = (weight: number, reps: number): number =>
@@ -44,15 +44,16 @@ export function computeRecords(workouts: Workout[]): Map<ID, ExerciseRecords> {
       }
       let counted = false;
       for (const s of ex.sets) {
-        if (!s.done || s.type !== 'working' || !s.reps) continue;
+        const reps = effectiveReps(s);
+        if (!s.done || s.type !== 'working' || !reps) continue;
         counted = true;
         const kg = s.weight ? toKg(s.weight, w.unit) : 0;
-        const base: RecordSet = { weightKg: kg, reps: s.reps, workoutId: w.id, date: w.startedAt };
-        const est = e1rm(kg, s.reps);
+        const base: RecordSet = { weightKg: kg, reps, workoutId: w.id, date: w.startedAt };
+        const est = e1rm(kg, reps);
         if (est > 0 && (!rec.bestE1rm || est > rec.bestE1rm.e1rmKg)) rec.bestE1rm = { ...base, e1rmKg: est };
         if (kg > 0 && (!rec.heaviest || kg > rec.heaviest.weightKg)) rec.heaviest = base;
-        if (!rec.mostReps || s.reps > rec.mostReps.reps) rec.mostReps = base;
-        const vol = kg * s.reps;
+        if (!rec.mostReps || reps > rec.mostReps.reps) rec.mostReps = base;
+        const vol = kg * totalReps(s);
         if (vol > 0 && (!rec.bestSetVolume || vol > rec.bestSetVolume.volumeKg)) rec.bestSetVolume = { ...base, volumeKg: vol };
       }
       if (counted) rec.sessions++;
@@ -86,8 +87,9 @@ export function markPRs(workout: Workout, earlier: Workout[]): { workout: Workou
     let bestIdx = -1;
     let bestVal = prev.bestE1rm.e1rmKg;
     sets.forEach((s, i) => {
-      if (!s.done || s.type !== 'working' || !s.weight || !s.reps) return;
-      const v = e1rm(toKg(s.weight, workout.unit), s.reps);
+      const reps = effectiveReps(s);
+      if (!s.done || s.type !== 'working' || !s.weight || !reps) return;
+      const v = e1rm(toKg(s.weight, workout.unit), reps);
       if (v > bestVal + 1e-9) { bestVal = v; bestIdx = i; }
     });
     if (bestIdx >= 0) { sets[bestIdx].isPR = true; prCount++; }

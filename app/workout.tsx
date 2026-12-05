@@ -151,7 +151,7 @@ export default function WorkoutScreen() {
       <ExercisePicker
         visible={picker}
         onClose={() => setPicker(false)}
-        onAdd={(ids) => update((w) => ({ ...w, exercises: [...w.exercises, ...ids.map((id) => ({ id: newId(), exerciseId: id, sets: [emptySet(), emptySet(), emptySet()] }))] }))}
+        onAdd={(ids) => update((w) => ({ ...w, exercises: [...w.exercises, ...ids.map((id) => ({ id: newId(), exerciseId: id, sets: [0, 1, 2].map(() => emptySet(app.isUnilateral(id))) }))] }))}
       />
 
       <Sheet visible={!!menuEx} onClose={() => setExMenu(null)} title={menuEx ? app.label(menuEx.exerciseId) : ''}>

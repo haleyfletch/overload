@@ -30,6 +30,8 @@ export interface ExerciseDef {
   name: string;
   category: Category;
   equipment: Equipment;
+  /** Single-leg / single-arm: sets log reps for the left and right side separately. */
+  unilateral?: boolean;
 }
 
 /** A user-created exercise. Built-ins are not stored. */
@@ -41,7 +43,10 @@ export interface WorkoutSet {
   id: ID;
   type: SetType;
   weight: number | null;
+  /** Reps, or the LEFT side's reps when `repsRight` is set (single-leg / single-arm exercises). */
   reps: number | null;
+  /** Right side's reps for single-leg / single-arm sets. Absent for two-sided exercises. */
+  repsRight?: number | null;
   done: boolean;
   /** Which suggestion option the user picked while logging (0 = primary). UI state; not used for stats. */
   suggestionIndex?: number;
@@ -82,6 +87,8 @@ export interface ExercisePrefs {
   repMin: number;
   repMax: number;
   restSec: number;
+  /** Overrides the exercise's own single-leg / single-arm setting. */
+  unilateral?: boolean;
 }
 
 export interface Settings {

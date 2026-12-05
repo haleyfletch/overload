@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Switch, Text, View } from 'react-native';
 import { CATEGORIES, EQUIPMENT_LABEL, exerciseLabel, newSyncable, type Category, type Equipment, type ID } from '../core/index.ts';
 import { useAppData } from '../state/AppData.tsx';
-import { Button, Chips, Field, Label, Muted, Pill, Sheet } from './components.tsx';
+import { Body, Button, Chips, Field, Label, Muted, Pill, Sheet } from './components.tsx';
 import { useColors } from './theme.ts';
 
 type CatFilter = Category | 'All';
@@ -45,7 +45,7 @@ export function ExerciseList({ query, cat, selected, onPress }: {
                 >
                   <View style={{ flex: 1 }}>
                     <Text style={{ color: c.ink, fontWeight: '600', fontSize: 16 }}>{exerciseLabel(x)}</Text>
-                    <Muted style={{ fontSize: 13 }}>{x.category}{n ? ` · done ${n}×` : ''}{'ownerId' in x ? ' · custom' : ''}</Muted>
+                    <Muted style={{ fontSize: 13 }}>{x.category}{x.unilateral ? ' · each side' : ''}{n ? ` · done ${n}×` : ''}{'ownerId' in x ? ' · custom' : ''}</Muted>
                   </View>
                   {on ? <Pill tone="green">Added</Pill> : null}
                 </Pressable>
@@ -73,12 +73,13 @@ export function NewExerciseForm({ onSaved, onCancel }: { onSaved: (id: ID) => vo
   const [name, setName] = useState('');
   const [category, setCategory] = useState<Category>('Chest');
   const [equipment, setEquipment] = useState<Equipment>('dumbbell');
+  const [unilateral, setUnilateral] = useState(false);
   const save = async () => {
     const n = name.trim();
     if (!n) return;
     const s = newSyncable();
     const id = 'c-' + s.id;
-    await store.saveCustomExercise({ ...s, id, name: n, category, equipment });
+    await store.saveCustomExercise({ ...s, id, name: n, category, equipment, ...(unilateral ? { unilateral: true } : {}) });
     onSaved(id);
   };
   return (
@@ -89,6 +90,13 @@ export function NewExerciseForm({ onSaved, onCancel }: { onSaved: (id: ID) => vo
       <Chips<Category> value={category} onChange={setCategory} options={CATEGORIES.map((x) => ({ label: x, value: x }))} />
       <Label>Equipment</Label>
       <Chips<Equipment> value={equipment} onChange={setEquipment} options={(Object.keys(EQUIPMENT_LABEL) as Equipment[]).map((k) => ({ label: EQUIPMENT_LABEL[k], value: k }))} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 }}>
+        <View style={{ flex: 1 }}>
+          <Body>Single leg / single arm</Body>
+          <Muted style={{ fontSize: 13 }}>Log left and right reps separately.</Muted>
+        </View>
+        <Switch accessibilityLabel="Single leg or single arm" value={unilateral} onValueChange={setUnilateral} />
+      </View>
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 16 }}>
         <Button label="Cancel" onPress={onCancel} style={{ flex: 1 }} />
         <Button label="Save exercise" kind="red" disabled={!name.trim()} onPress={save} style={{ flex: 2 }} />

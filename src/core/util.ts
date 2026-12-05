@@ -1,4 +1,4 @@
-import type { Syncable, Timestamp, Unit } from './types.ts';
+import type { Syncable, Timestamp, Unit, WorkoutSet } from './types.ts';
 
 export const LB_PER_KG = 2.20462262;
 
@@ -31,3 +31,25 @@ export function newSyncable(now: Timestamp = Date.now()): Syncable {
 }
 
 export const isLive = (r: Syncable): boolean => r.deletedAt == null;
+
+/* ---------- single-leg / single-arm sets ---------- */
+
+type RepsOnly = Pick<WorkoutSet, 'reps' | 'repsRight'>;
+
+export const isSplit = (s: RepsOnly): boolean => s.repsRight !== undefined;
+
+/** Reps that count for progression and records: the weaker side for single-leg / single-arm sets. */
+export function effectiveReps(s: RepsOnly): number {
+  if (isSplit(s)) return Math.min(s.reps ?? 0, s.repsRight ?? 0);
+  return s.reps ?? 0;
+}
+
+/** Reps that count for volume: both sides added together for single-leg / single-arm sets. */
+export function totalReps(s: RepsOnly): number {
+  return (s.reps ?? 0) + (isSplit(s) ? s.repsRight ?? 0 : 0);
+}
+
+/** "10" or "10/9" (left/right). */
+export function repsLabel(s: RepsOnly): string {
+  return isSplit(s) ? `${s.reps ?? '–'}/${s.repsRight ?? '–'}` : String(s.reps ?? '–');
+}
